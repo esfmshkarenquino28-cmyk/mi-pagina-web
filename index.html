@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>¡MI GRAN AVENTURA POR BOLIVIA! — Videojuego Educativo Infantil</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-biome="portada">
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Fondo animado adaptable por región -->
+  <div class="animated-world-bg" aria-hidden="true">
+    <div class="sun-orb">☀️</div>
+    <div class="cloud c-1"></div>
+    <div class="cloud c-2"></div>
+    <div class="cloud c-3"></div>
+    <div class="bird b-1">🐦</div>
+    <div class="bird b-2">🦜</div>
+    <div class="sparkle s-1">✨</div>
+    <div class="sparkle s-2">⭐</div>
+    <div class="sparkle s-3">🌟</div>
+    <div id="biome-prop-1" class="biome-float float-a">🏔️</div>
+    <div id="biome-prop-2" class="biome-float float-b">🦙</div>
+    <div id="biome-prop-3" class="biome-float float-c">🌸</div>
+  </div>
+
+  <!-- Menú principal accesible desde todas las pantallas -->
+  <header id="main-navbar" class="main-navbar hidden" role="navigation" aria-label="Menú principal del juego">
+    <div class="nav-brand">
+      <span class="brand-flag">🇧🇴</span>
+      <span class="brand-text">Mi Gran Aventura</span>
+    </div>
+
+    <nav class="nav-links">
+      <button class="nav-btn" data-nav="screen-cover" aria-label="Ir a Inicio">🏠 Inicio</button>
+      <button class="nav-btn" data-nav="screen-map" aria-label="Ir al Mapa de Bolivia">🗺️ Mapa</button>
+      <button class="nav-btn" data-nav="screen-detail" aria-label="Conoce los departamentos">📚 Departamentos</button>
+      <button class="nav-btn" data-nav="screen-games" aria-label="Ir a Minijuegos">🎮 Minijuegos</button>
+      <button class="nav-btn" data-nav="screen-rewards" aria-label="Ver mis recompensas">🏆 Recompensas</button>
+      <button id="btn-open-help" class="nav-btn nav-help" aria-label="Abrir ayuda">❓ Ayuda</button>
+    </nav>
+
+    <div class="nav-status">
+      <div class="hud-pill" title="Puntaje acumulado">⭐ <strong id="hud-score">0</strong> pts</div>
+      <div class="hud-pill" title="Departamentos descubiertos">🧭 <strong id="hud-explored">0</strong>/9</div>
+      <button id="btn-sound-menu" class="icon-btn" aria-label="Configuración de sonido" title="Configuración de sonido">🔊</button>
+      <button id="btn-reset-game" class="icon-btn icon-danger" aria-label="Reiniciar juego" title="Reiniciar progreso">🔄</button>
+    </div>
+  </header>
+
+  <!-- Personaje Guía Explorador Persistente -->
+  <aside id="guide-companion" class="guide-companion hidden" aria-live="polite">
+    <div class="guide-bubble">
+      <p id="guide-message">¡Hola, explorador! ¿Estás listo para conocer Bolivia? ¡Vamos a descubrir sus nueve departamentos!</p>
+    </div>
+    <div class="guide-avatar-wrap">
+      <svg id="guide-svg" viewBox="0 0 150 180" class="guide-svg" role="img" aria-label="Explorador guía con mochila y binoculares">
+        <!-- Mochila -->
+        <rect x="22" y="82" width="24" height="52" rx="10" fill="#27AE60" stroke="#1E293B" stroke-width="3" />
+        <!-- Cuerpo -->
+        <rect x="44" y="80" width="62" height="62" rx="18" fill="#FF9F1C" stroke="#1E293B" stroke-width="3" />
+        <!-- Binoculares colgando -->
+        <circle cx="64" cy="96" r="8" fill="#3498DB" stroke="#1E293B" stroke-width="2.5" />
+        <circle cx="86" cy="96" r="8" fill="#3498DB" stroke="#1E293B" stroke-width="2.5" />
+        <line x1="72" y1="96" x2="78" y2="96" stroke="#1E293B" stroke-width="3" />
+        <!-- Piernas -->
+        <rect x="54" y="140" width="16" height="28" rx="7" fill="#2980B9" stroke="#1E293B" stroke-width="3" />
+        <rect x="80" y="140" width="16" height="28" rx="7" fill="#2980B9" stroke="#1E293B" stroke-width="3" />
+        <!-- Cabeza -->
+        <circle cx="75" cy="50" r="28" fill="#FDE2C8" stroke="#1E293B" stroke-width="3" />
+        <!-- Ojos dinámicos -->
+        <g id="guide-eyes">
+          <circle cx="64" cy="48" r="3.5" fill="#1E293B" />
+          <circle cx="86" cy="48" r="3.5" fill="#1E293B" />
+        </g>
+        <!-- Boca dinámica -->
+        <path id="guide-mouth" d="M64 60 Q75 70 86 60" stroke="#1E293B" stroke-width="3" fill="none" stroke-linecap="round" />
+        <!-- Sombrero de explorador -->
+        <ellipse cx="75" cy="30" rx="38" ry="8" fill="#F1C40F" stroke="#1E293B" stroke-width="3" />
+        <path d="M50 30 Q75 4 100 30 Z" fill="#F39C12" stroke="#1E293B" stroke-width="3" />
+      </svg>
+      <span id="guide-mood-badge" class="guide-mood-badge">😊 Alegre</span>
+    </div>
+  </aside>
+
+  <!-- =========================================================
+       PANTALLA 1: PORTADA DE VIDEOJUEGO
+  ========================================================= -->
+  <section id="screen-cover" class="screen active" aria-labelledby="cover-main-title">
+    <div class="cover-stage">
+      <div class="cover-top-banner">
+        <div class="flag-mast" aria-label="Bandera de Bolivia ondeando">
+          <div class="mast-bar"></div>
+          <div class="waving-flag-box">
+            <span class="f-red"></span>
+            <span class="f-yellow"></span>
+            <span class="f-green"></span>
+          </div>
+        </div>
+        <h1 id="cover-main-title" class="cover-title">¡MI GRAN AVENTURA POR BOLIVIA!</h1>
+        <p class="cover-subtitle">Descubre los 9 departamentos de nuestro hermoso país</p>
+        <p class="cover-tagline">¡Explora, descubre y aprende las maravillas de nuestros nueve departamentos!</p>
+      </div>
+
+      <div class="cover-center-arena">
+        <!-- Explorador izquierdo -->
+        <div class="cover-explorer left-char">
+          <svg viewBox="0 0 150 180" class="char-svg" role="img" aria-label="Niño explorador con mochila">
+            <rect x="20" y="82" width="24" height="52" rx="10" fill="#E74C3C" stroke="#1E293B" stroke-width="3" />
+            <rect x="44" y="80" width="62" height="62" rx="18" fill="#3498DB" stroke="#1E293B" stroke-width="3" />
+            <rect x="54" y="140" width="16" height="28" rx="7" fill="#2C3E50" stroke="#1E293B" stroke-width="3" />
+            <rect x="80" y="140" width="16" height="28" rx="7" fill="#2C3E50" stroke="#1E293B" stroke-width="3" />
+            <circle cx="75" cy="50" r="28" fill="#FDE2C8" stroke="#1E293B" stroke-width="3" />
+            <circle cx="64" cy="48" r="3.5" fill="#1E293B" />
+            <circle cx="86" cy="48" r="3.5" fill="#1E293B" />
+            <path d="M64 60 Q75 70 86 60" stroke="#1E293B" stroke-width="3" fill="none" stroke-linecap="round" />
+            <ellipse cx="75" cy="30" rx="38" ry="8" fill="#2ECC71" stroke="#1E293B" stroke-width="3" />
+            <path d="M50 30 Q75 4 100 30 Z" fill="#27AE60" stroke="#1E293B" stroke-width="3" />
+          </svg>
+          <span class="char-label">🎒 Explorador Mateo</span>
+        </div>
+
+        <!-- Mapa SVG de Bolivia en portada -->
+        <div class="cover-map-frame">
+          <svg id="cover-bolivia-svg" viewBox="0 0 640 680" class="bolivia-vector-map" role="img" aria-label="Mapa de los nueve departamentos de Bolivia">
+            <!-- Lago Titicaca ilustrado -->
+            <ellipse cx="132" cy="182" rx="22" ry="14" fill="#38BDF8" stroke="#0284C7" stroke-width="2" />
+            <g id="cover-map-paths" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round"></g>
+          </svg>
+          <div class="cover-scenery-stickers">
+            <span>🏔️ Montañas nevadas</span>
+            <span>🌊 Lago Titicaca</span>
+            <span>🦙 Llamas</span>
+            <span>🦜 Tucanes</span>
+            <span>🌸 Kantutas</span>
+            <span>🌳 Selva</span>
+          </div>
+        </div>
+
+        <!-- Exploradora derecha -->
+        <div class="cover-explorer right-char">
+          <svg viewBox="0 0 150 180" class="char-svg" role="img" aria-label="Niña exploradora con binoculares">
+            <rect x="44" y="80" width="62" height="62" rx="18" fill="#9B59B6" stroke="#1E293B" stroke-width="3" />
+            <circle cx="64" cy="98" r="8" fill="#F1C40F" stroke="#1E293B" stroke-width="2.5" />
+            <circle cx="86" cy="98" r="8" fill="#F1C40F" stroke="#1E293B" stroke-width="2.5" />
+            <rect x="54" y="140" width="16" height="28" rx="7" fill="#E67E22" stroke="#1E293B" stroke-width="3" />
+            <rect x="80" y="140" width="16" height="28" rx="7" fill="#E67E22" stroke="#1E293B" stroke-width="3" />
+            <circle cx="75" cy="50" r="28" fill="#FDE2C8" stroke="#1E293B" stroke-width="3" />
+            <circle cx="64" cy="48" r="3.5" fill="#1E293B" />
+            <circle cx="86" cy="48" r="3.5" fill="#1E293B" />
+            <path d="M64 60 Q75 70 86 60" stroke="#1E293B" stroke-width="3" fill="none" stroke-linecap="round" />
+            <ellipse cx="75" cy="30" rx="38" ry="8" fill="#FF6B81" stroke="#1E293B" stroke-width="3" />
+            <path d="M50 30 Q75 4 100 30 Z" fill="#EE5253" stroke="#1E293B" stroke-width="3" />
+          </svg>
+          <span class="char-label">🔭 Exploradora Sofía</span>
+        </div>
+      </div>
+
+      <div class="cover-actions">
+        <button id="btn-cover-start" class="btn-hero-start">🚀 ¡COMENZAR A EXPLORAR!</button>
+        <div class="cover-secondary-btns">
+          <button id="btn-cover-how" class="btn-secondary-pill">❓ ¿CÓMO SE JUEGA?</button>
+          <button id="btn-cover-sound" class="btn-secondary-pill">🔊 CONFIGURACIÓN DE SONIDO</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       PANTALLA 2: MAPA INTERACTIVO DE LOS 9 DEPARTAMENTOS
+  ========================================================= -->
+  <section id="screen-map" class="screen" aria-labelledby="map-screen-title">
+    <div class="section-header">
+      <h2 id="map-screen-title">🗺️ Mapa Interactivo de los 9 Departamentos de Bolivia</h2>
+      <p id="map-progress-banner" class="progress-highlight">¡Has descubierto 0 de 9 departamentos!</p>
+      <div class="progress-track">
+        <div id="map-progress-fill" class="progress-fill" style="width: 0%;"></div>
+      </div>
+    </div>
+
+    <div class="map-layout">
+      <aside class="map-sidebar">
+        <h3>Selecciona un departamento</h3>
+        <div id="map-dept-buttons" class="dept-list-buttons"></div>
+        <button id="btn-map-to-games" class="btn-cta-games">🎮 ¡PON A PRUEBA LO QUE APRENDISTE!</button>
+      </aside>
+
+      <div class="map-canvas-card">
+        <div id="map-floating-label" class="map-floating-label hidden"></div>
+        <svg id="interactive-bolivia-svg" viewBox="0 0 640 680" class="bolivia-vector-map" role="img" aria-label="Mapa interactivo de Bolivia con sus nueve departamentos">
+          <g id="interactive-map-layer" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round"></g>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       PANTALLA 3: FICHA EDUCATIVA INDIVIDUAL (SECCIONES A - G)
+  ========================================================= -->
+  <section id="screen-detail" class="screen" aria-labelledby="detail-dept-name">
+    <div class="detail-sheet" id="detail-sheet">
+      <div class="detail-toolbar">
+        <button id="btn-detail-back-map" class="btn-secondary-pill">⬅️ Volver al mapa</button>
+        <div class="detail-pager">
+          <button id="btn-prev-dept" class="btn-secondary-pill">⬅️ Departamento anterior</button>
+          <span id="detail-pager-text" class="pager-badge">1 de 9</span>
+          <button id="btn-next-dept" class="btn-secondary-pill">Siguiente departamento ➡️</button>
+        </div>
+        <button id="btn-detail-continue-games" class="btn-secondary-pill btn-accent">Continuar a Juegos ➡️</button>
+      </div>
+
+      <div id="detail-hero-banner" class="detail-hero-banner">
+        <div>
+          <span id="detail-region-pill" class="hero-pill">Región</span>
+          <h2 id="detail-dept-name">Departamento</h2>
+          <p id="detail-capital-line">🏛️ Capital:</p>
+        </div>
+        <div id="detail-badge-earned" class="earned-badge-pill">🏅 Insignia desbloqueada</div>
+      </div>
+
+      <div class="detail-sections-stack">
+        <!-- SECCIÓN A -->
+        <article class="edu-card sec-a">
+          <div class="edu-card-head">
+            <span class="sec-icon">🧭</span>
+            <h3>SECCIÓN A: CONOZCAMOS EL DEPARTAMENTO</h3>
+          </div>
+          <div class="sec-a-grid">
+            <div id="sec-a-info" class="edu-text-box"></div>
+            <div class="mini-map-box">
+              <p class="mini-map-title">Ubicación resaltada en Bolivia</p>
+              <svg id="detail-minimaps-svg" viewBox="0 0 640 680" class="mini-bolivia-svg" aria-label="Mapa miniatura con departamento resaltado"></svg>
+            </div>
+          </div>
+        </article>
+
+        <!-- SECCIÓN B -->
+        <article class="edu-card sec-b">
+          <div class="edu-card-head">
+            <span class="sec-icon">👘</span>
+            <h3>SECCIÓN B: VESTIMENTA TRADICIONAL</h3>
+          </div>
+          <div id="sec-b-content"></div>
+        </article>
+
+        <!-- SECCIÓN C -->
+        <article class="edu-card sec-c">
+          <div class="edu-card-head">
+            <span class="sec-icon">💃</span>
+            <h3>SECCIÓN C: DANZAS TRADICIONALES</h3>
+          </div>
+          <div id="sec-c-content"></div>
+        </article>
+
+        <!-- SECCIÓN D -->
+        <article class="edu-card sec-d">
+          <div class="edu-card-head">
+            <span class="sec-icon">📅</span>
+            <h3>SECCIÓN D: HISTORIA Y FECHA DE FUNDACIÓN</h3>
+          </div>
+          <div id="sec-d-content"></div>
+        </article>
+
+        <!-- SECCIÓN E -->
+        <article class="edu-card sec-e">
+          <div class="edu-card-head">
+            <span class="sec-icon">🚩</span>
+            <h3>SECCIÓN E: NUESTRA BANDERA DEPARTAMENTAL</h3>
+          </div>
+          <div id="sec-e-content"></div>
+        </article>
+
+        <!-- SECCIÓN F -->
+        <article class="edu-card sec-f">
+          <div class="edu-card-head">
+            <span class="sec-icon">🍲</span>
+            <h3>SECCIÓN F: GASTRONOMÍA Y PLATOS TÍPICOS</h3>
+          </div>
+          <div id="sec-f-content"></div>
+        </article>
+
+        <!-- SECCIÓN G -->
+        <article class="edu-card sec-g">
+          <div class="edu-card-head">
+            <span class="sec-icon">🌿</span>
+            <h3>SECCIÓN G: ¿QUÉ HACE ESPECIAL A ESTE DEPARTAMENTO?</h3>
+          </div>
+          <div id="sec-g-content"></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       PANTALLA 4: MINIJUEGOS EDUCATIVOS
+  ========================================================= -->
+  <section id="screen-games" class="screen" aria-labelledby="games-main-title">
+    <div class="section-header">
+      <h2 id="games-main-title">🎮 ¡PON A PRUEBA LO QUE APRENDISTE!</h2>
+      <p>Completa los 5 minijuegos y gana 10 puntos por cada respuesta correcta</p>
+    </div>
+
+    <div id="minigames-grid" class="minigames-grid"></div>
+
+    <div id="minigame-play-area" class="minigame-play-area hidden">
+      <div class="play-top-bar">
+        <button id="btn-back-minigames-menu" class="btn-secondary-pill">⬅️ Volver a Minijuegos</button>
+        <h3 id="play-game-title">Minijuego</h3>
+        <span id="play-game-step" class="pager-badge">Paso 1</span>
+      </div>
+      <div id="play-feedback-box" class="play-feedback hidden"></div>
+      <div id="play-game-body"></div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       PANTALLA 5: MIS RECOMPENSAS Y MEDALLA FINAL
+  ========================================================= -->
+  <section id="screen-rewards" class="screen" aria-labelledby="rewards-main-title">
+    <div class="section-header">
+      <h2 id="rewards-main-title">🏆 Mis Recompensas de Explorador</h2>
+      <p>Insignias departamentales, estrellas y medalla de Gran Explorador de Bolivia</p>
+    </div>
+
+    <div class="rewards-summary-card">
+      <div class="rewards-stats">
+        <span>⭐ Puntaje total: <strong id="rewards-total-score">0</strong> pts</span>
+        <span>🌟 Estrellas: <strong id="rewards-total-stars">0</strong> / 9</span>
+        <span>🏅 Minijuegos: <strong id="rewards-total-badges">0</strong> / 5</span>
+      </div>
+
+      <div id="final-grand-medal" class="grand-medal-box locked">
+        <div class="medal-icon">🎖️</div>
+        <h3>GRAN EXPLORADOR DE BOLIVIA</h3>
+        <p id="grand-medal-status">Descubre los 9 departamentos y completa los 5 minijuegos para desbloquear esta medalla.</p>
+        <div class="mini-completed-map">
+          <svg id="rewards-map-svg" viewBox="0 0 640 680" class="mini-bolivia-svg" aria-label="Mapa de progreso de departamentos"></svg>
+        </div>
+      </div>
+
+      <h3>Insignias por Departamento</h3>
+      <div id="dept-badges-grid" class="badges-grid"></div>
+
+      <h3>Fuentes consultadas</h3>
+      <ul class="sources-list">
+        <li>Gobiernos Autónomos Departamentales del Estado Plurinacional de Bolivia (banderas, símbolos y datos departamentales).</li>
+        <li>Instituto Nacional de Estadística de Bolivia (INE) (división político-administrativa y características geográficas).</li>
+        <li>Ministerio de Culturas, Descolonización y Despatriarcalización / UNESCO (patrimonio cultural, danzas y expresiones tradicionales).</li>
+        <li>Textos históricos y geográficos educativos de Bolivia (fechas de creación departamental y contexto regional).</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Modal de Ayuda / Cómo se juega / Sonido -->
+  <div id="info-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-heading">
+    <div class="modal-card">
+      <h3 id="modal-heading">¿Cómo se juega?</h3>
+      <div id="modal-body-content" class="modal-body"></div>
+      <button id="btn-close-modal" class="btn-hero-start btn-sm">¡Entendido!</button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
